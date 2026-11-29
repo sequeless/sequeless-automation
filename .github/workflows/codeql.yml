@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   analyze:
-    uses: sequeless/sequeless-build/.github/workflows/maven-codeql.yml@8cebaa03c8ba188b31f6c0c7b4c4bb0e2c9dacd2 # workflows-v0.1.3
+    uses: sequeless/sequeless-build/.github/workflows/maven-codeql.yml@48d55c86f7f17c8f2d4a9a438497bc63e093468e # workflows-v0.1.4
     with:
       languages: '["java-kotlin"]'
     secrets: inherit
