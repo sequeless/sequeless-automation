@@ -165,6 +165,7 @@ sequenceDiagram
     else TransitionFiredEvent
         Port->>Eval: timersStartedBy(scope, event)
         Port->>TW: start per timer, id is timer key
+        TW->>TA: onTimerElapsed(scope, entry), after the delay
         Port->>TAW: start per action, id eventId:index
         TAW->>AA: applyTransitionAction(scope, row, index)
         TAW->>AA: recordTransitionActionFailure, after final attempt fails
@@ -181,7 +182,7 @@ stateDiagram-v2
     state InProcessTimer {
         [*] --> Pending
         Pending --> Pending: fire fails, next tick retries
-        Pending --> Fired: fire succeeds
+        Pending --> Fired: onTimerElapsed returns
         Fired --> [*]
     }
 ```
@@ -208,6 +209,8 @@ Your `~/.m2/settings.xml` needs a `github` server entry that reads the `GITHUB_P
 Run `export GITHUB_PACKAGES_TOKEN=<PAT with read:packages>` in your shell. Then run `make verify` to build and test the modules.
 
 ## Direction
+
+As of 2026-12-03:
 
 - The only open issue is #1, the Renovate Dependency Dashboard. It lists pending bumps for `automation-contract`, `behaviour-contract`, `schema-contract`, and `expression-api`.
 - The repo has no open pull requests.

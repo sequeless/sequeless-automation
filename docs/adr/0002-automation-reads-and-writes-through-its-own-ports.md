@@ -14,7 +14,7 @@ row.
 Two questions followed. What does automation read and write, and who builds the Store-side payloads for a
 write it issues?
 
-The ports were decided in sequeless-prototype#43 (spec 15).
+sequeless-prototype#43 (spec 15) records the decision on the ports.
 
 ## Decision
 

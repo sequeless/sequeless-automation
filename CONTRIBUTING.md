@@ -6,7 +6,7 @@ Requires JDK 25. The Maven wrapper (`./mvnw`) is committed, so no local Maven in
 The devcontainer (`.devcontainer/`) provides a ready JDK 25 toolchain.
 
 Library modules build with `--release 21` through the `sequeless-build` parent. The build JDK is
-always 25. Maven reads the `github` package registry, so a read token is needed:
+always 25. Maven reads the `github` package registry, so you need a read token:
 
 ```bash
 export GITHUB_PACKAGES_TOKEN=<PAT with read:packages>   # locally; CI reads the PACKAGES_READ_TOKEN org secret
