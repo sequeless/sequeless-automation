@@ -14,9 +14,7 @@ row.
 Two questions followed. What does automation read and write, and who builds the Store-side payloads for a
 write it issues?
 
-Decided in the Navigator sessions recorded in `docs/extraction/spec-15-sequeless-automation.md`, section
-10: Q4 and Q5 (the ports), O-5 (the read view's values), O-6 (a denied read), O-8 (this ADR) and Q6 (who
-builds the payloads).
+The ports were decided in sequeless-prototype#43 (spec 15).
 
 ## Decision
 
