@@ -20,7 +20,7 @@ Add the autoconfiguration module to a Maven build:
 <dependency>
   <groupId>org.sequeless</groupId>
   <artifactId>automation-spring-boot-autoconfig</artifactId>
-  <version><version></version>
+  <version>VERSION</version>
 </dependency>
 ```
 
