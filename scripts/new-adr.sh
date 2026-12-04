@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 adr_dir="docs/adr"
-template="$adr_dir/_template.md"
+template="$adr_dir/template.md"
 
 title="${1:-}"
 if [ -z "$title" ]; then
