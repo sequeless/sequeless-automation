@@ -16,7 +16,7 @@ This ADR log starts empty. The **current design** is summarized in the
 
 We will use Architecture Decision Records (ADRs) in the [Nygard
 format](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). One ADR per
-non-obvious decision, created from `template.md` (run `make new-adr title="..."`), numbered
+non-obvious decision, created from `_template.md` (run `make new-adr title="..."`), numbered
 sequentially, and stored under `docs/adr/`. ADRs are immutable history: to change a decision we add a
 new ADR that supersedes the old one rather than editing it. The README stays the living summary of the
 current design; ADRs are the decision trail behind it.
