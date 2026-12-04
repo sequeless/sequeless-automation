@@ -220,7 +220,6 @@ As of 2026-12-04:
 - The only open issue is #1, the Renovate Dependency Dashboard. It lists pending bumps for `automation-contract`, `behaviour-contract`, `schema-contract`, and `expression-api`.
 - The repo has no open pull requests.
 - The most recent feature is the upstream automation failure port. PR #5 adds it and closes issue #4.
-- The host cutover to these modules is complete.
 - ADR 0003 notes that no test covers the final-attempt `StartToClose` timeout.
 
 ## Build and test
