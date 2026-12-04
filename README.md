@@ -1,48 +1,57 @@
 # sequeless-automation
 
-This repo evaluates triggers, runs transition actions, and manages timers for Sequeless Store events.
+This repo is a multi-module Java library. It evaluates triggers, runs transition actions and manages timers for Sequeless Store events. It ships an in-process adapter, a Temporal adapter and Spring Boot autoconfiguration.
 
-The `automation-contract` module in sequeless-ontology defines the automation contract.
+## Use it
 
-## Who uses it
+A host application uses this repo in these ways:
 
-A host application uses this repo.
+- The host sends Store events to `AutomationPort.ingest`.
+- The host implements `ObjectReadPort` and `StoreCommandPort`.
+- The host supplies `SchemaSource` and `BehaviourSource` beans.
+- The host supplies an `AutomationSource` bean.
+- The host optionally implements `AutomationFailureRecorder`.
 
-The host sends Store events to `AutomationPort.ingest`.
+The `automation-core` module also needs an `ExpressionPort` bean.
 
-The host implements `ObjectReadPort` and `StoreCommandPort`.
+Add the autoconfiguration module to a Maven build:
 
-The host also supplies `SchemaSource` and `BehaviourSource` beans. The core also needs an `ExpressionPort` bean.
+```xml
+<dependency>
+  <groupId>org.sequeless</groupId>
+  <artifactId>automation-spring-boot-autoconfig</artifactId>
+  <version><version></version>
+</dependency>
+```
 
-Optionally, the host implements `AutomationFailureRecorder`.
+Replace the `<version>` placeholder with a version from the [Status](#status) section. Also add the adapter that `sequeless.automation.adapter` selects: `automation-inprocess-adapter` or `automation-temporal-adapter`. The autoconfiguration module marks both adapters as optional.
 
-The host supplies an `AutomationSource` bean.
+Maven resolves these artifacts from GitHub Packages. For the read token, see [Build and test](#build-and-test).
 
-## Status
+### Configuration
 
-| Module | Version |
-|---|---|
-| automation-api | 0.1.1 |
-| automation-core | 0.1.2 |
-| automation-inprocess-adapter | 0.1.2 |
-| automation-testkit | 0.1.2 |
-| automation-temporal-adapter | 0.1.3 |
-| automation-spring-boot-autoconfig | 0.1.3 |
-
-All modules are pre-1.0. Their APIs can still change.
-
-The build uses JDK 25 and targets Java release 21.
+| Property | Default | Purpose |
+|---|---|---|
+| `sequeless.automation.adapter` | None. If you do not set it, no adapter loads. | Selects the adapter: `inprocess` or `temporal`. |
+| `sequeless.automation.inprocess.timer-tick-ms` | `100` | Interval in milliseconds between checks for due timers. |
+| `sequeless.automation.inprocess.retry-attempts` | `3` | Total webhook delivery attempts, including the first. |
+| `sequeless.automation.inprocess.retry-delay` | `200 ms` | Fixed delay between webhook delivery attempts. |
+| `sequeless.automation.temporal.task-queue` | `sequeless-actions` | Task queue for the workflows and the worker. |
+| `sequeless.automation.temporal.target` | `null`. If you do not set it, the adapter targets `127.0.0.1:7233`. | Temporal server to connect to, as a `host:port` gRPC target. |
+| `sequeless.automation.temporal.retry.initial-interval` | `1 s` | First retry delay for an activity. |
+| `sequeless.automation.temporal.retry.backoff-coefficient` | `2.0` | Multiplier for each later retry delay. |
+| `sequeless.automation.temporal.retry.maximum-attempts` | `5` | Total activity attempts. |
 
 ## Modules
 
-| Module | Role |
+| Module | Purpose |
 |---|---|
-| `automation-api` | Ports, events, commands, and value types. |
-| `automation-core` | Trigger evaluation and action execution. |
-| `automation-testkit` | Shared test support. |
-| `automation-inprocess-adapter` | Runs automation in one JVM, with timers in memory. |
-| `automation-temporal-adapter` | Runs automation as Temporal workflows and activities. |
-| `automation-spring-boot-autoconfig` | Spring Boot autoconfiguration that selects one adapter. |
+| [`automation-api`](automation-api/) | Ports, events, commands, and value types. |
+| [`automation-core`](automation-core/) | Trigger evaluation and action execution. |
+| [`automation-testkit`](automation-testkit/) | Shared test support. |
+| [`automation-inprocess-adapter`](automation-inprocess-adapter/) | Runs automation in one JVM, with timers in memory. |
+| [`automation-temporal-adapter`](automation-temporal-adapter/) | Runs automation as Temporal workflows and activities. |
+| [`automation-spring-boot-autoconfig`](automation-spring-boot-autoconfig/) | Spring Boot autoconfiguration that selects one adapter. |
 
 ```mermaid
 flowchart LR
@@ -68,9 +77,11 @@ flowchart LR
 
 Solid arrows show compile dependencies. Dotted arrows show test or optional dependencies.
 
-Adapters never import core.
+Adapters never import `automation-core`.
 
-## Public contracts
+## Behaviour
+
+### Public contracts
 
 | Port | Method | Implemented by | Called by |
 |---|---|---|---|
@@ -96,25 +107,11 @@ The `automation-api` module defines these value types:
 - `AutomationFailure`
 - `TimerKey`
 
-This repo defines no SPI. Adapters read `AutomationSource` from `automation-contract`.
+This repo defines no SPI (service provider interface). Adapters read `AutomationSource` from `automation-contract`.
 
-## Configuration
+### Event flow
 
-| Property | Default | Purpose |
-|---|---|---|
-| `sequeless.automation.adapter` | None. If you do not set it, no adapter loads. | Selects the adapter: `inprocess` or `temporal`. |
-| `sequeless.automation.inprocess.timer-tick-ms` | `100` | Interval in milliseconds between checks for due timers. |
-| `sequeless.automation.inprocess.retry-attempts` | `3` | Total webhook delivery attempts, including the first. |
-| `sequeless.automation.inprocess.retry-delay` | `200 ms` | Fixed delay between webhook delivery attempts. |
-| `sequeless.automation.temporal.task-queue` | `sequeless-actions` | Task queue for the workflows and the worker. |
-| `sequeless.automation.temporal.target` | `null`. If you do not set it, the adapter targets `127.0.0.1:7233`. | Temporal server to connect to, as a `host:port` gRPC target. |
-| `sequeless.automation.temporal.retry.initial-interval` | `1 s` | First retry delay for an activity. |
-| `sequeless.automation.temporal.retry.backoff-coefficient` | `2.0` | Multiplier for each later retry delay. |
-| `sequeless.automation.temporal.retry.maximum-attempts` | `5` | Total activity attempts. |
-
-## Event flow
-
-### In-process adapter
+#### In-process adapter
 
 The in-process adapter runs actions inside `ingest`. A timer tick calls `onTimerElapsed` for each due timer.
 
@@ -142,7 +139,7 @@ sequenceDiagram
     end
 ```
 
-### Temporal adapter
+#### Temporal adapter
 
 The Temporal adapter starts a workflow for each change event, timer, and action.
 
@@ -173,7 +170,7 @@ sequenceDiagram
     end
 ```
 
-## Timer lifecycle
+### Timer lifecycle
 
 The in-process adapter keeps timers in memory. A process restart loses every pending timer.
 
@@ -202,25 +199,59 @@ stateDiagram-v2
     }
 ```
 
-## Local setup
+## Status
 
-Your `~/.m2/settings.xml` needs a `github` server entry that reads the `GITHUB_PACKAGES_TOKEN` environment variable.
+- All modules are pre-1.0. Their APIs can still change.
+- Each module has its own version. The versions come from `.release-please-manifest.json`, which release-please maintains.
+- The release workflow publishes the modules to the GitHub Packages Maven registry.
+- The root POM aggregates the modules. It is never released or deployed.
 
-Run `export GITHUB_PACKAGES_TOKEN=<PAT with read:packages>` in your shell. Then run `make verify` to build and test the modules.
+| Module | Version |
+|---|---|
+| automation-api | 0.1.1 |
+| automation-core | 0.1.2 |
+| automation-inprocess-adapter | 0.1.2 |
+| automation-testkit | 0.1.2 |
+| automation-temporal-adapter | 0.1.3 |
+| automation-spring-boot-autoconfig | 0.1.3 |
 
-## Direction
-
-As of 2026-12-03:
+As of 2026-12-04:
 
 - The only open issue is #1, the Renovate Dependency Dashboard. It lists pending bumps for `automation-contract`, `behaviour-contract`, `schema-contract`, and `expression-api`.
 - The repo has no open pull requests.
-- The most recent feature is the upstream failure port. PR #5 adds it and closes issue #4.
-- The host cutover is complete.
+- The most recent feature is the upstream automation failure port. PR #5 adds it and closes issue #4.
+- The host cutover to these modules is complete.
 - ADR 0003 notes that no test covers the final-attempt `StartToClose` timeout.
 
-## Further reading
+## Build and test
 
-- `CONTRIBUTING.md`: Contribution rules.
-- `GLOSSARY.md`: Domain terms.
-- `PROVENANCE.md`: Source of each repo file.
-- `docs/adr/`: Architecture decision records, 0000 to 0003.
+The build uses JDK 25 and targets Java release 21.
+
+- The Maven wrapper, `./mvnw`, is committed. No local Maven install is needed.
+- Set `GITHUB_PACKAGES_TOKEN` in your shell to a personal access token with `read:packages`.
+- Add a `github` server entry to `~/.m2/settings.xml`. Its password is `${env.GITHUB_PACKAGES_TOKEN}`.
+
+```bash
+make verify
+```
+
+`make verify` builds the modules and runs their tests with the quality gates.
+
+## Documentation
+
+- [`docs/`](docs/): Project documentation. Guidance for coding agents lives in `docs/agents/`.
+- [`docs/adr/`](docs/adr/): Architecture decision records, 0000 to 0003.
+- [`GLOSSARY.md`](GLOSSARY.md): Domain terms.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): Contribution rules.
+- [`PROVENANCE.md`](PROVENANCE.md): Source of each repo file.
+
+## Related repositories
+
+- `sequeless-build`: Provides the `sequeless-build-parent` POM and the reusable CI and release workflows.
+- `sequeless-expression`: Provides `expression-api`, which the core and the autoconfiguration use.
+- `sequeless-kernel`: Provides `kernel-identity` and `kernel-values`, which the modules use.
+- `sequeless-ontology`: Provides the [automation contract](https://github.com/sequeless/sequeless-ontology/tree/main/automation-contract) that adapters read `AutomationSource` from, plus `schema-contract` and `behaviour-contract`.
+
+## License
+
+Licensed under the [Apache License](LICENSE).
