@@ -9,4 +9,4 @@ Domain terms for this repo.
 - **Timer**: A transition that fires after a set duration, if the object is still in the same state.
 - **Adapter**: A module that implements `AutomationPort` and calls `TriggerEvaluator` and `ActionExecutor`. The host selects one with `sequeless.automation.adapter`.
 
-Add new terms here (see docs/agents/domain.md).
+Add new terms here (see docs/agents/domain.md in sequeless-home).

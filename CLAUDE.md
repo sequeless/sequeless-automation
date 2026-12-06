@@ -1,15 +1,10 @@
 # Claude Code Instructions
 
-## Agent skills
+Shared agent guidance for every Sequeless repo lives in the Home Repo,
+[sequeless/sequeless-home](https://github.com/sequeless/sequeless-home), normally cloned beside this repo at `../sequeless-home`.
+Read its `AGENTS.md` first. It covers the issue tracker, design preferences and domain doc rules.
 
-### Issue tracker
+## Specific to this repo
 
-Issues live in GitHub Issues. See `docs/agents/issue-tracker.md`.
-
-### Design preferences
-
-Hexagonal architecture with minimal, modular, maintainable design open to evolution. See `docs/agents/design-preferences.md`.
-
-### Domain docs
-
-Single-context layout: one `GLOSSARY.md` at the repo root and `docs/adr/` for architecture decisions. See `docs/agents/domain.md`.
+- Design: `docs/agents/design-preferences.md` describes this repo's modules and boundary rules. It wins over the shared copy.
+- Domain: `GLOSSARY.md` at the repo root and `docs/adr/` for architecture decisions.
