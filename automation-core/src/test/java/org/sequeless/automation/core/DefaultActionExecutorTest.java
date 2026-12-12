@@ -57,7 +57,7 @@ import org.sequeless.ontology.automation.api.WebhookAction;
  */
 class DefaultActionExecutorTest {
 
-    private static final String NS = "https://sequeless.dev/ns/automation#";
+    private static final String NS = "https://sequeless.org/ns/automation#";
     private static final String PROJECT_IRI = NS + "Project";
     private static final String TASK_IRI = NS + "Task";
     private static final String OWNER_IRI = NS + "owner";
