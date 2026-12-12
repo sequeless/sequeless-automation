@@ -20,7 +20,7 @@ import org.sequeless.ontology.schema.spi.SchemaSource;
 class SchemaAndBehaviourTest {
 
     private static final TenantId TENANT = new TenantId("acme");
-    private static final String ONTOLOGY_IRI = "https://sequeless.dev/ns/ref";
+    private static final String ONTOLOGY_IRI = "https://sequeless.org/ns/ref";
 
     private static Schema schema(int version) {
         return new Schema(new OntologyVersion(version), ONTOLOGY_IRI, Optional.empty(), Map.of(), List.of());
