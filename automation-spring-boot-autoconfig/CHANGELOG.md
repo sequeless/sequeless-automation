@@ -6,6 +6,9 @@
     * org.sequeless:automation-testkit bumped to 0.1.2,
     * org.sequeless:automation-temporal-adapter bumped to 0.1.2
 
+* The following workspace dependencies were updated
+    * org.sequeless:automation-core bumped to 0.1.3
+
 ## [0.1.3](https://github.com/sequeless/sequeless-automation/compare/automation-spring-boot-autoconfig-v0.1.2...automation-spring-boot-autoconfig-v0.1.3) (2026-11-28)
 
 
